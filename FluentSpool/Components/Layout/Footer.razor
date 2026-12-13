@@ -1,0 +1,30 @@
+﻿@rendermode InteractiveServer
+
+@inject IThemeService themeService
+
+<div style="display: flex">
+    <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+        Documentation and demos
+    </FluentLink>
+    <FluentSpacer />
+    <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+        About Blazor
+    </FluentLink>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var settings = new ThemeSettings
+            {
+                Mode = ThemeMode.Dark,
+                IsExact = true,
+                Color = "#121009"
+            };
+
+            await themeService.SetThemeAsync(settings);
+        }
+    }
+}
