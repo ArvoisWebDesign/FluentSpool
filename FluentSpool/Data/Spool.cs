@@ -1,9 +1,11 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FluentSpool.Data
 {
     public class Spool
     {
+        [Key]
         public int Id { get; set; }
         public string? Name { get; set; }
         public string? Reference { get; set; }
@@ -14,7 +16,14 @@ namespace FluentSpool.Data
         public double InnerWidth { get; set; }
         public double Weight { get; set; }
         public double MaxWeight { get; set; }
+
+        [ForeignKey("Nature")]
+        [Required]
+        public int NatureId { get; set; }
         public Nature? Nature { get; set; }
-        public required ApplicationUser ApplicationUser { get; set; }
+
+        [ForeignKey("ApplicationUser")]
+        public string? ApplicationUserId { get; set; }
+        public ApplicationUser? ApplicationUser { get; set; }
     }
 }

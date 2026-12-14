@@ -1,0 +1,31 @@
+﻿@page "/ManageSpools"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject FluentSpool.Services.ISpoolService SpoolService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@using FluentSpool.Data
+
+<h2>Manage Spools</h2>
+
+<FluentDataGrid DataGridDisplayMode.Table Items="@spools" TGridItem="Spool" SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination">
+    <PropertyColumn Property="@(s => s.Id)" Title="Id" />
+    <PropertyColumn Property="@(s => s.Name)" Title="Name" />
+    <PropertyColumn Property="@(s => s.Nature != null ? s.Nature.Name : null)" Title="Nature" />
+</FluentDataGrid>
+
+<FluentPaginator State="@pagination" />
+
+<FluentLink Href="CreateSpool">Create Spools</FluentLink>
+
+@code {
+    PaginationState pagination = new PaginationState() { ItemsPerPage = 5 };
+
+    private IQueryable<Spool>? spools;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load the spools when the component is initialized
+        spools = await SpoolService.QuerySpoolsAsync(AuthenticationStateProvider).ConfigureAwait(false);
+    }
+}

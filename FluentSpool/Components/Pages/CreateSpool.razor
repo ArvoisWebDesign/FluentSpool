@@ -1,0 +1,46 @@
+﻿@page "/CreateSpool"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject FluentSpool.Services.ISpoolService SpoolService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@using FluentSpool.Data
+
+
+<h2>Create a new Spool</h2>
+
+<EditForm Model="@spool" OnValidSubmit="@HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <FluentValidationSummary />
+
+    <FluentStack Orientation="Orientation.Vertical">
+        <FluentTextInput Name="Name" @bind-Value="spool.Name" Label="Spool name" Required="true" />
+
+        <FluentSelect Name="NatureId"
+            @bind-Value="spool.NatureId"
+            Label="Nature"
+            Items="@natures"
+            OptionText="@(n => n.Name)"
+            OptionValue="@(n => n.Id)"
+            Required="true" />
+
+        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Submit</FluentButton>
+    </FluentStack>
+</EditForm>
+
+@code {
+    private Spool spool = new Spool();
+
+    private List<Nature> natures = new List<Nature>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        natures = await SpoolService.GetNaturesAsync().ConfigureAwait(false);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        await SpoolService.AddSpoolAsync(spool, AuthenticationStateProvider);
+        Navigation.NavigateTo("/ManageSpools");
+    }
+}
