@@ -1,0 +1,61 @@
+﻿@rendermode InteractiveServer
+
+@using FluentSpool.Data
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" Padding="@Padding.All2">
+    <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">FluentSpool</FluentText>
+
+    <FluentSpacer />
+
+    <FluentProfileMenu Status="@presenceStatus"
+                        Title="@user?.UserName"
+                        StatusTitle="@presenceStatus.ToString()"
+                        StatusSize="@badgeSize"
+                        ImageInitials="Me"
+                        ImageSize="@avatarSize"
+                        @* ImageUrl="@Icons.Regular.Size10.PresenceAvailable()" *@
+                        @bind-Open="@isProfileMenuOpen">
+        @* Profile popover content *@
+        <FluentProfilePopover HeaderLabel="@user?.UserName"
+                                HeaderLinkLabel="Sign out"
+                                OnHeaderLinkClick="@(e => Console.WriteLine("Sign out clicked"))"
+        @* ImageUrl="@Bill.ImageUrl"
+                            ImageInitials="@Bill.Initials"
+                            FullName="@Bill.FullName" *@
+                        EMail="@user?.Email"
+                        Width="330px"
+                        FooterLinkLabel="View account"
+                        OnFooterLinkClick="@(e => Console.WriteLine("Account link clicked"))" />
+    </FluentProfileMenu>
+</FluentStack>
+
+
+
+@code {
+    private bool isProfileMenuOpen;
+    PresenceStatus? presenceStatus = PresenceStatus.Offline;
+    AvatarSize avatarSize = AvatarSize.Size40;
+    BadgeSize badgeSize = BadgeSize.Small;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    private ApplicationUser? user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            user = await UserManager.GetUserAsync(authState.User);
+            if (user != null)
+            {
+                presenceStatus = PresenceStatus.Available;
+            }
+        }
+    }
+}

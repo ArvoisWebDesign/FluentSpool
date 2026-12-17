@@ -1,0 +1,46 @@
+﻿@inject FluentSpool.Services.ISpoolService SpoolService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+
+<FluentDialogBody>
+    <TitleTemplate>
+        <h2>Delete spool @spoolName / @spoolReference</h2>
+    </TitleTemplate>
+
+    <ChildContent>
+        <h2>Are you sure you want to delete this spool?</h2>
+    </ChildContent>
+
+    <ActionTemplate>
+        <FluentButton OnClick="DeleteSpool" BackgroundColor="var(--colorStatusDangerBackground1)">Delete</FluentButton>
+        <FluentButton OnClick="CloseAsync">Cancel</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>
+
+@code {
+    [CascadingParameter]
+    public required IDialogInstance Dialog { get; set; }
+
+    [Inject]
+    public required IDialogService DialogService { get; set; }
+
+    [Parameter]
+    public int spoolId { get; set; }
+    
+    [Parameter]
+    public string? spoolName { get; set; }
+
+    [Parameter]
+    public string? spoolReference { get; set; }
+
+    private async Task DeleteSpool()
+    {
+        await SpoolService.DeleteSpoolAsync(spoolId, AuthenticationStateProvider);
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CloseAsync()
+    {
+        await Dialog.CloseAsync();
+    }
+}

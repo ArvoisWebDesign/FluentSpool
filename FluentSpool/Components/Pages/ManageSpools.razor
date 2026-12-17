@@ -3,23 +3,45 @@
 @inject NavigationManager Navigation
 @inject FluentSpool.Services.ISpoolService SpoolService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IDialogService DialogService
 
 @using FluentSpool.Data
 
-<h2>Manage Spools</h2>
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+    <h2>Manage Spools</h2>
 
-<FluentDataGrid DataGridDisplayMode.Table Items="@spools" TGridItem="Spool" SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination">
-    <PropertyColumn Property="@(s => s.Id)" Title="Id" />
-    <PropertyColumn Property="@(s => s.Name)" Title="Name" />
-    <PropertyColumn Property="@(s => s.Nature != null ? s.Nature.Name : null)" Title="Nature" />
-</FluentDataGrid>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToCreateSpool">Create Spool</FluentButton>
 
-<FluentPaginator State="@pagination" />
+    <div style="overflow-x: auto;">
+        <FluentDataGrid @ref="spoolDataGrid" Items="@spools" TGridItem="Spool"
+                        DataGridDisplayMode.Table SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination"
+                        Style="min-width: max-content;" AutoFit="true">
+            <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
+            <TemplateColumn Title="Name" Sortable="true">@context.Name</TemplateColumn>
+            <TemplateColumn Title="Reference" Sortable="true">@context.Reference</TemplateColumn>
+            <TemplateColumn Title="Outer Diameter" Sortable="true">@context.OuterDiameter</TemplateColumn>
+            <TemplateColumn Title="Inner Diameter" Sortable="true">@context.InnerDiameter</TemplateColumn>
+            <TemplateColumn Title="Central Axis Diameter" Sortable="true">@context.CentralAxisDiameter</TemplateColumn>
+            <TemplateColumn Title="Outer Width" Sortable="true">@context.OuterWidth</TemplateColumn>
+            <TemplateColumn Title="Inner Width" Sortable="true">@context.InnerWidth</TemplateColumn>
+            <TemplateColumn Title="Weight" Sortable="true">@context.Weight</TemplateColumn>
+            <TemplateColumn Title="Max Weight" Sortable="true">@context.MaxWeight</TemplateColumn>
+            <TemplateColumn Title="Nature" Sortable="true">@context.Nature?.Name</TemplateColumn>
 
-<FluentLink Href="CreateSpool">Create Spools</FluentLink>
+            <TemplateColumn Title="Actions" Pin="DataGridColumnPin.End" Width="250px">
+                <FluentButton Appearance="ButtonAppearance.Primary" @onclick="@(() => GoToUpdateSpool(context))">Update</FluentButton>
+                <FluentButton Appearance="ButtonAppearance.Primary" @onclick="@(() => OpenModalDeleteSpool(context))">Delete</FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="@pagination" />
+    </div>
+</FluentStack>
+
 
 @code {
-    PaginationState pagination = new PaginationState() { ItemsPerPage = 5 };
+    FluentDataGrid<Spool>? spoolDataGrid;
+    PaginationState pagination = new PaginationState() { ItemsPerPage = 20 };
 
     private IQueryable<Spool>? spools;
 
@@ -27,5 +49,35 @@
     {
         // Load the spools when the component is initialized
         spools = await SpoolService.QuerySpoolsAsync(AuthenticationStateProvider).ConfigureAwait(false);
+    }
+
+    private void GoToCreateSpool()
+    {
+        Navigation.NavigateTo("/CreateSpool");
+    }
+
+    private void GoToUpdateSpool(Spool spool)
+    {
+        Navigation.NavigateTo($"/UpdateSpool/{spool.Id}");
+    }
+
+    private async Task OpenModalDeleteSpool(Spool spool)
+    {
+        var result = await DialogService.ShowDialogAsync<ModalDeleteSpool>(options =>
+        {
+            options.Modal = true;
+
+            options.Parameters.Add(nameof(ModalDeleteSpool.spoolId), spool.Id);
+            options.Parameters.Add(nameof(ModalDeleteSpool.spoolName), spool.Name);
+            options.Parameters.Add(nameof(ModalDeleteSpool.spoolReference), spool.Reference);
+
+            options.OnStateChange = async (e) =>
+            {
+                if (spoolDataGrid != null)
+                {
+                    await spoolDataGrid.RefreshDataAsync();
+                }
+            };
+        });
     }
 }
