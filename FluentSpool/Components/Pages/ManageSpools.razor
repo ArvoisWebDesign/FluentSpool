@@ -1,5 +1,6 @@
 ﻿@page "/ManageSpools"
 @rendermode InteractiveServer
+
 @inject NavigationManager Navigation
 @inject FluentSpool.Services.ISpoolService SpoolService
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -7,10 +8,12 @@
 
 @using FluentSpool.Data
 
+<PageTitle>Fluent Spool - Manage Spools</PageTitle>
+
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
     <h2>Manage Spools</h2>
 
-    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="GoToCreateSpool">Create Spool</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/CreateSpool"))">Create Spool</FluentButton>
 
     <div style="overflow-x: auto;">
         <FluentDataGrid @ref="spoolDataGrid" Items="@spools" TGridItem="Spool"
@@ -47,13 +50,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Load the spools when the component is initialized
-        spools = await SpoolService.QuerySpoolsAsync(AuthenticationStateProvider).ConfigureAwait(false);
-    }
-
-    private void GoToCreateSpool()
-    {
-        Navigation.NavigateTo("/CreateSpool");
+        // Load the spools in the datatagrid when the component is initialized
+        spools = (await SpoolService.GetSpoolsAsync(AuthenticationStateProvider).ConfigureAwait(false)).AsQueryable();
     }
 
     private void GoToUpdateSpool(Spool spool)

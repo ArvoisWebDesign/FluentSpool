@@ -1,11 +1,13 @@
 ﻿@page "/UpdateSpool/{spoolId:int}"
 @rendermode InteractiveServer
+
 @inject NavigationManager Navigation
 @inject FluentSpool.Services.ISpoolService SpoolService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 @using FluentSpool.Data
 
+<PageTitle>Fluent Spool - Update Spool</PageTitle>
 
 <h2>Update Spool @spool.Name / @spool.Reference </h2>
 
@@ -13,28 +15,36 @@
     <DataAnnotationsValidator />
     <FluentValidationSummary />
 
-    <FluentStack Orientation="Orientation.Vertical">
-        <FluentTextInput Name="Name" @bind-Value="spool.Name" Label="Spool name" Required="true" />
-        <FluentTextInput Name="Reference" @bind-Value="spool.Reference" Label="Spool reference" Required="true" />
+    <FluentGrid Spacing="4">
+        <FluentGridItem Xs="12" Md="6">
+            <FluentTextInput Name="Name" @bind-Value="spool.Name" Label="Spool name" Required="true" Width="100%" />
+            <FluentTextInput Name="Reference" @bind-Value="spool.Reference" Label="Spool reference" Required="true" Width="100%" />
 
-        <FluentSelect Name="NatureId"
-                      @bind-Value="spool.NatureId"
-                      Label="Nature"
-                      Items="@natures"
-                      OptionText="@(n => n.Name)"
-                      OptionValue="@(n => n.Id)"
-                      Required="true" />
+            <FluentSelect Name="NatureId"
+                          @bind-Value="spool.NatureId"
+                          Label="Nature"
+                          Items="@natures"
+                          OptionText="@(n => n.Name)"
+                          OptionValue="@(n => n.Id)"
+                          Required="true"
+                          Width="100%" />
 
-        <FluentNumberInput TValue="double" Name="OuterDiameter" @bind-Value="spool.OuterDiameter" Label="Outer diameter (mm)" Required="true" />
-        <FluentNumberInput TValue="double" Name="InnerDiameter" @bind-Value="spool.InnerDiameter" Label="Inner diameter (mm)" Required="true" />
-        <FluentNumberInput TValue="double" Name="CentralAxisDiameter" @bind-Value="spool.CentralAxisDiameter" Label="Central Axis Diameter (mm)" Required="true" />
-        <FluentNumberInput TValue="double" Name="OuterWidth" @bind-Value="spool.OuterWidth" Label="Outer width (mm)" Required="true" />
-        <FluentNumberInput TValue="double" Name="InnerWidth" @bind-Value="spool.InnerWidth" Label="Inner width (mm)" Required="true" />
-        <FluentNumberInput TValue="double" Name="Weight" @bind-Value="spool.Weight" Label="Weight (kg)" Required="true" />
-        <FluentNumberInput TValue="double" Name="MaxWeight" @bind-Value="spool.MaxWeight" Label="Maximum Weight (kg)" Required="true" />
+            <FluentNumberInput TValue="double" Name="Weight" @bind-Value="spool.Weight" Label="Weight (kg)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="MaxWeight" @bind-Value="spool.MaxWeight" Label="Maximum Weight (kg)" Required="true" Width="100%" />
+        </FluentGridItem>
 
+        <FluentGridItem Xs="12" Md="6">
+            <FluentNumberInput TValue="double" Name="OuterDiameter" @bind-Value="spool.OuterDiameter" Label="Outer diameter (mm)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="InnerDiameter" @bind-Value="spool.InnerDiameter" Label="Inner diameter (mm)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="CentralAxisDiameter" @bind-Value="spool.CentralAxisDiameter" Label="Central Axis Diameter (mm)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="OuterWidth" @bind-Value="spool.OuterWidth" Label="Outer width (mm)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="InnerWidth" @bind-Value="spool.InnerWidth" Label="Inner width (mm)" Required="true" Width="100%" />
+        </FluentGridItem>
+    </FluentGrid>
+
+    <FluentGridItem Xs="12" Padding="@Padding.Top8">
         <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Update Spool</FluentButton>
-    </FluentStack>
+    </FluentGridItem>
 </EditForm>
 
 @code {

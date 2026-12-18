@@ -5,20 +5,30 @@
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<FluentNav Id="main-menu">
+<FluentNav Id="main-menu" BackgroundColorHover="var(--colorNeutralBackground4Hover)">
     <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
-        <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">Home</FluentNavItem>
+        <FluentNavItem Href="/" Match="NavLinkMatch.All"
+            IconRest="@(new Icons.Regular.Size20.Home().WithColor(Color.Default))"
+            IconActive="@(new Icons.Regular.Size20.Home().WithColor(Color.Success))">
+            Home
+        </FluentNavItem>
         <AuthorizeView>
             <Authorized>
-                <FluentNavItem Href="ManageSpools">Manage Spools</FluentNavItem>
-                <FluentNavItem Href="counter" IconRest="@(new Icons.Regular.Size20.NumberSymbolSquare())" IconActive="@(new Icons.Filled.Size20.NumberSymbolSquare())">Counter</FluentNavItem>
-                <FluentNavItem Href="weather" IconRest="@(new Icons.Regular.Size20.WeatherPartlyCloudyDay())" IconActive="@(new Icons.Filled.Size20.WeatherPartlyCloudyDay())">Weather</FluentNavItem>
-                <FluentNavItem Href="auth" IconRest="@(new Icons.Regular.Size20.LockClosedKey())" IconActive="@(new Icons.Filled.Size20.LockClosedKey())">Auth Required</FluentNavItem>
-                <FluentNavItem Href="Account/Manage">@context.User.Identity?.Name</FluentNavItem>
-                <form action="Account/Logout" method="post">
+                <FluentNavItem Href="ManageSpools"
+                    IconRest="@(new Icons.Regular.Size20.Grid().WithColor(Color.Default))"
+                    IconActive="@(new Icons.Regular.Size20.Grid().WithColor(Color.Success))">
+                    Manage Spools
+                </FluentNavItem>
+
+                <FluentNavItem Href="Account/Manage"
+                    IconRest="@(new Icons.Regular.Size20.Person().WithColor(Color.Default))"
+                               IconActive="@(new Icons.Regular.Size20.Person().WithColor(Color.Success))">
+                    @context.User.Identity?.Name
+                </FluentNavItem>
+                <form action="Account/Logout" method="post" style="width: 100%;">
                     <AntiforgeryToken />
                     <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                    <FluentButton Type="ButtonType.Submit" Style="width: 100%;">Logout</FluentButton>
+                    <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Outline" Style="width: 100%;">Logout</FluentButton>
                 </form>
             </Authorized>
             <NotAuthorized>

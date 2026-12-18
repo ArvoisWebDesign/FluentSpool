@@ -2,14 +2,25 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.FluentUI.AspNetCore.Components;
 using System.Security.Claims;
 
 namespace FluentSpool.Services
 {
-    public class SpoolService(ApplicationDbContext context, UserManager<ApplicationUser> userManager) : ISpoolService
+    public interface ISpoolService
     {
-        private readonly ApplicationDbContext _context = context;
+        Task<ClaimsPrincipal> GetClaimsPrincipalByAuthStateAsync(AuthenticationStateProvider authStateProvider);
+        Task<Spool> GetSpoolByIdAsync(int spoolId, AuthenticationStateProvider authStateProvider);
+        Task<List<Spool>> GetSpoolsAsync(AuthenticationStateProvider authStateProvider);
+        Task AddSpoolAsync(Spool spool, AuthenticationStateProvider authStateProvider);
+        Task UpdateSpoolAsync(Spool spool, AuthenticationStateProvider authStateProvider);
+        Task DeleteSpoolAsync(int spoolId, AuthenticationStateProvider authStateProvider);
+        Task<Nature> GetNatureAsync(int id);
+        Task<List<Nature>> GetNaturesAsync();
+    }
+
+    public class SpoolService(IDbContextFactory<ApplicationDbContext> contextFactory, UserManager<ApplicationUser> userManager) : ISpoolService
+    {
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory = contextFactory;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
 
         public async Task<ClaimsPrincipal> GetClaimsPrincipalByAuthStateAsync(AuthenticationStateProvider authStateProvider)
@@ -26,30 +37,12 @@ namespace FluentSpool.Services
             if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
             {
                 var applicationUserId = _userManager.GetUserId(claimsPrincipal);
+                await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
-                return await _context.Spool.Where(s => s.ApplicationUserId == applicationUserId)
-                                            .Include(s => s.Nature)
-                                            .ToListAsync()
-                                            .ConfigureAwait(false);
-            }
-            else
-            {
-                throw new Exception("User not authenticated");
-            }
-        }
-
-        public async Task<IQueryable<Spool>> QuerySpoolsAsync(AuthenticationStateProvider authStateProvider)
-        {
-            var claimsPrincipal = await GetClaimsPrincipalByAuthStateAsync(authStateProvider).ConfigureAwait(false);
-
-            if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
-            {
-                var applicationUserId = _userManager.GetUserId(claimsPrincipal);
-
-                var query = _context.Spool.Where(s => s.ApplicationUserId == applicationUserId)
-                                            .Include(s => s.Nature);
-
-                return query;
+                return await context.Spool.Where(s => s.ApplicationUserId == applicationUserId)
+                                          .Include(s => s.Nature)
+                                          .ToListAsync()
+                                          .ConfigureAwait(false);
             }
             else
             {
@@ -64,10 +57,11 @@ namespace FluentSpool.Services
             if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
             {
                 var applicationUserId = _userManager.GetUserId(claimsPrincipal);
+                await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
-                var spool = await _context.Spool.Include(s => s.Nature)
-                                            .FirstOrDefaultAsync(s => s.Id == spoolId && s.ApplicationUserId == applicationUserId)
-                                            .ConfigureAwait(false);
+                var spool = await context.Spool.Include(s => s.Nature)
+                                               .FirstOrDefaultAsync(s => s.Id == spoolId && s.ApplicationUserId == applicationUserId)
+                                               .ConfigureAwait(false);
                 if (spool == null)
                 {
                     throw new Exception("spool not found");
@@ -87,8 +81,9 @@ namespace FluentSpool.Services
             if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
             {
                 spool.ApplicationUserId = _userManager.GetUserId(claimsPrincipal);
-                _context.Spool.Add(spool);
-                await _context.SaveChangesAsync().ConfigureAwait(false);
+                await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+                context.Spool.Add(spool);
+                await context.SaveChangesAsync().ConfigureAwait(false);
             }
             else
             {
@@ -102,8 +97,9 @@ namespace FluentSpool.Services
 
             if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
             {
-                _context.Entry(spool).State = EntityState.Modified;
-                await _context.SaveChangesAsync().ConfigureAwait(false);
+                await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+                context.Entry(spool).State = EntityState.Modified;
+                await context.SaveChangesAsync().ConfigureAwait(false);
             }
             else
             {
@@ -117,11 +113,12 @@ namespace FluentSpool.Services
 
             if (claimsPrincipal.Identity is not null && claimsPrincipal.Identity.IsAuthenticated)
             {
-                var spool = await _context.Spool.FindAsync(spoolId).ConfigureAwait(false);
+                await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+                var spool = await context.Spool.FindAsync(spoolId).ConfigureAwait(false);
                 if (spool != null)
                 {
-                    _context.Spool.Remove(spool);
-                    await _context.SaveChangesAsync().ConfigureAwait(false);
+                    context.Spool.Remove(spool);
+                    await context.SaveChangesAsync().ConfigureAwait(false);
                 }
             }
             else
@@ -132,7 +129,8 @@ namespace FluentSpool.Services
 
         public async Task<Nature> GetNatureAsync(int id)
         {
-            var nature = await _context.Nature.FindAsync(id).ConfigureAwait(false);
+            await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+            var nature = await context.Nature.FindAsync(id).ConfigureAwait(false);
             if (nature == null)
             {
                 throw new Exception("Nature not found");
@@ -142,7 +140,8 @@ namespace FluentSpool.Services
 
         public async Task<List<Nature>> GetNaturesAsync()
         {
-            return await _context.Nature.ToListAsync().ConfigureAwait(false);
+            await using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+            return await context.Nature.ToListAsync().ConfigureAwait(false);
         }
     }
 }

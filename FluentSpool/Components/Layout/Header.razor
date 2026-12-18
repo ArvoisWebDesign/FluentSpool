@@ -1,10 +1,9 @@
 ﻿@rendermode InteractiveServer
 
 @using FluentSpool.Data
-@using Microsoft.AspNetCore.Identity
 
-@inject UserManager<ApplicationUser> UserManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject FluentSpool.Services.IUserLoadingService UserLoadingService
 
 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" Padding="@Padding.All2">
     <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">FluentSpool</FluentText>
@@ -51,10 +50,13 @@
         if (authenticationState is not null)
         {
             var authState = await authenticationState;
-            user = await UserManager.GetUserAsync(authState.User);
-            if (user != null)
+            if (authState.User.Identity?.IsAuthenticated == true)
             {
-                presenceStatus = PresenceStatus.Available;
+                user = await UserLoadingService.GetUserAsync(authState.User);
+                if (user != null)
+                {
+                    presenceStatus = PresenceStatus.Available;
+                }
             }
         }
     }

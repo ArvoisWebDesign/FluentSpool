@@ -1,7 +1,29 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
+@inject NavigationManager Navigation
 
-<h1>Hello, world!</h1>
+<PageTitle>FluentSpool - Home</PageTitle>
 
-Welcome to your new Fluent Blazor app.
+<FluentStack Orientation="Orientation.Vertical"
+    VerticalGap="16"
+    VerticalAlignment="VerticalAlignment.Center"
+    HorizontalAlignment="HorizontalAlignment.Center"
+    Height="100%" Margin="@Margin.VerticalAuto">
+    <FluentText Size="TextSize.Size1000" Weight="TextWeight.Bold" Italic>FluentSpool</FluentText>
+    <FluentText Size="TextSize.Size600" Weight="TextWeight.Bold">Simulate cable winding on spools</FluentText>
+    <AuthorizeView>
+        <Authorized>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/CreateSpool"))">Create your first spool</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/Simulation"))">Start a simulation</FluentButton>
+        </Authorized>
+        <NotAuthorized>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/Account/Register"))">Register</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/Account/Login"))">Login</FluentButton>
+        </NotAuthorized>
+    </AuthorizeView>
+    
+</FluentStack>
+
+@code {
+}

@@ -1,7 +1,7 @@
 ﻿@inherits LayoutComponentBase
 
 <FluentLayout>
-    <FluentLayoutItem Area="LayoutArea.Header" Height="60px" Sticky>
+    <FluentLayoutItem Area="LayoutArea.Header" Height="auto" Sticky Style="background-color: var(--colorNeutralBackgroundDisabled);">
         <FluentLayoutHamburger />
         <Header />
     </FluentLayoutItem>
@@ -10,13 +10,11 @@
         <NavMenu />
     </FluentLayoutItem>
     
-    <FluentLayoutItem Area="LayoutArea.Content" Class="main">
-        <div class="content">
-            @Body
-        </div>
+    <FluentLayoutItem Area="LayoutArea.Content" Class="content">
+        @Body
     </FluentLayoutItem>
 
-    <FluentLayoutItem Area="LayoutArea.Footer">
+    <FluentLayoutItem Area="LayoutArea.Footer" Height="auto">
         <Footer />
     </FluentLayoutItem>
 </FluentLayout>

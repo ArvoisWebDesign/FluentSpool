@@ -2,15 +2,37 @@
 
 @inject IThemeService themeService
 
-<div style="display: flex">
-    <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-        Documentation and demos
-    </FluentLink>
-    <FluentSpacer />
-    <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-        About Blazor
-    </FluentLink>
-</div>
+<FluentGrid>
+    <FluentGridItem Xs="12" Md="6">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8" HorizontalAlignment="HorizontalAlignment.Center">
+            <FluentText>Made by ARVOIS Lucas</FluentText>
+            <FluentLink Href="https://www.linkedin.com/in/lucas-arvois/"
+                        Target="LinkTarget.Blank"
+                        IconEnd="@(new Icons.Regular.Size16.Open())">
+                Linkedin
+            </FluentLink>
+            <FluentLink Href="https://arvoiswebdesign.vercel.app/"
+                        Target="LinkTarget.Blank"
+                        IconEnd="@(new Icons.Regular.Size16.Open())">
+                Portfolio
+            </FluentLink>
+        </FluentStack>
+    </FluentGridItem>
+
+    <FluentGridItem Xs="12" Md="6">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8" HorizontalAlignment="HorizontalAlignment.Center">
+            <FluentLink Href="https://github.com/ArvoisWebDesign/FluentSpool"
+                        Target="LinkTarget.Blank"
+                        IconEnd="@(new Icons.Regular.Size16.Open())">
+                Source Code
+            </FluentLink>
+            <FluentText>.NET 11 Blazor Web App</FluentText>
+            <FluentText>FluentUI Blazor template</FluentText>
+            <FluentText>Not enough beers</FluentText>
+        </FluentStack>
+        
+    </FluentGridItem>
+</FluentGrid>
 
 <FluentProviders />
 
@@ -23,7 +45,7 @@
             {
                 Mode = ThemeMode.Dark,
                 IsExact = true,
-                Color = "#121009"
+                Color = "#090911"
             };
 
             await themeService.SetThemeAsync(settings);
