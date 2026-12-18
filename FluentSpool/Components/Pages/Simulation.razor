@@ -1,0 +1,69 @@
+﻿@page "/Simulation"
+@rendermode InteractiveServer
+
+@inject FluentSpool.Services.ISpoolService SpoolService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@using FluentSpool.Data
+
+<PageTitle>Fluent Spool - Simulation</PageTitle>
+
+<h2>Simulation</h2>
+
+<FluentTabs ActiveTabId="@ActiveTabId" @bind-ActiveTab="@ActiveTab">
+    <FluentTab Id="simulationFormTab" Header="Simulation Form" IconStart="@(new Icons.Regular.Size16.TextField())">
+        <EditForm Model="@simulationForm" OnValidSubmit="@HandleValidSubmit">
+            <FluentNumberInput TValue="double" Name="CableDiameter" @bind-Value="simulationForm.CableDiameter" Label="Cable Diameter (mm)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="CableWeight" @bind-Value="simulationForm.CableWeight" Label="Cable Weight (g/m)" Required="true" Width="100%" />
+            <FluentNumberInput TValue="double" Name="WindingCoefficient" @bind-Value="simulationForm.WindingCoefficient" Label="Winding Coefficient" Required="true" Min="0.2" Max="1.0" Width="100%" />
+        </EditForm>
+    </FluentTab>
+
+    <FluentTab Id="simulationResultTab" Header="Files" Disabled="true" IconStart="@(new Icons.Regular.Size16.Folder())">
+        <div style="overflow-x: auto;">
+            <FluentDataGrid @ref="simulationResultDataGrid" Items="@simulationResults" TGridItem="SimulationResult"
+                            DataGridDisplayMode.Table SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination"
+                            Style="min-width: max-content;" AutoFit="true">
+                <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
+                <TemplateColumn Title="Spool Name" Sortable="true">@context.Spool?.Name</TemplateColumn>
+                <TemplateColumn Title="Spool Reference" Sortable="true">@context.Spool?.Reference</TemplateColumn>
+                <TemplateColumn Title="Total Weight" Sortable="true">@context.TotalWeight</TemplateColumn>
+                <TemplateColumn Title="Wounded Length" Sortable="true">@context.WoundedLength</TemplateColumn>
+                <TemplateColumn Title="Winding Length Possible" Sortable="true">@context.WindingLengthPossible</TemplateColumn>
+                <TemplateColumn Title="Layers Count" Sortable="true">@context.LayersCount</TemplateColumn>
+                <TemplateColumn Title="Spool Nature" Sortable="true">@context.Spool?.Nature?.Name</TemplateColumn>
+            </FluentDataGrid>
+
+            <FluentPaginator State="@pagination" />
+        </div>
+    </FluentTab>
+</FluentTabs>
+
+@code {
+    string? ActiveTabId = "simulationFormTab";
+    FluentTab? ActiveTab;
+
+    FluentDataGrid<SimulationResult>? simulationResultDataGrid;
+    PaginationState pagination = new PaginationState() { ItemsPerPage = 20 };
+
+    private SimulationForm simulationForm = new SimulationForm();
+
+    private List<Nature> natures = new List<Nature>();
+
+    private IQueryable<SimulationResult>? simulationResults;
+
+    protected override async Task OnInitializedAsync()
+    {
+        natures = await SpoolService.GetNaturesAsync().ConfigureAwait(false);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        simulationResults = (await SpoolService.SimulateSpoolsAsync(simulationForm, AuthenticationStateProvider).ConfigureAwait(false)).AsQueryable();
+
+        if (simulationResultDataGrid != null)
+        {
+            await simulationResultDataGrid.RefreshDataAsync();
+        }
+    }
+}
