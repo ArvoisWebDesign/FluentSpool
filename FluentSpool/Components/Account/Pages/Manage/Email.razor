@@ -18,7 +18,7 @@
 
 <StatusMessage Message="@message"/>
 <FluentGrid>
-    <FluentGridItem xs="12" sm="6">
+    <FluentGridItem Xs="12" Lg="6">
         <form @onsubmit="OnSendEmailVerificationAsync" @formname="send-verification" id="send-verification-form" method="post">
         </form>
         <EditForm Model="Input" FormName="change-email" OnValidSubmit="OnValidSubmitAsync" method="post">

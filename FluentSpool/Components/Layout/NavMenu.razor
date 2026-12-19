@@ -2,7 +2,7 @@
 
 @implements IDisposable
 
-@inject NavigationManager NavigationManager
+@inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <FluentNav Id="main-menu" BackgroundColorHover="var(--colorNeutralBackground4Hover)">
@@ -20,11 +20,18 @@
                     Manage Spools
                 </FluentNavItem>
 
+                <FluentNavItem Href="Simulation"
+                    IconRest="@(new Icons.Regular.Size20.Calculator().WithColor(Color.Default))"
+                    IconActive="@(new Icons.Regular.Size20.Calculator().WithColor(Color.Success))">
+                    Simulation
+                </FluentNavItem>
+
                 <FluentNavItem Href="Account/Manage"
                     IconRest="@(new Icons.Regular.Size20.Person().WithColor(Color.Default))"
-                               IconActive="@(new Icons.Regular.Size20.Person().WithColor(Color.Success))">
+                    IconActive="@(new Icons.Regular.Size20.Person().WithColor(Color.Success))">
                     @context.User.Identity?.Name
                 </FluentNavItem>
+
                 <form action="Account/Logout" method="post" style="width: 100%;">
                     <AntiforgeryToken />
                     <input type="hidden" name="ReturnUrl" value="@currentUrl" />
@@ -45,18 +52,18 @@
 
     protected override void OnInitialized()
     {
-        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-        NavigationManager.LocationChanged += OnLocationChanged;
+        currentUrl = Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        currentUrl = Navigation.ToBaseRelativePath(e.Location);
         StateHasChanged();
     }
 
     public void Dispose()
     {
-        NavigationManager.LocationChanged -= OnLocationChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }

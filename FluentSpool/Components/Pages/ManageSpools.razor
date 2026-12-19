@@ -15,10 +15,10 @@
 
     <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/CreateSpool"))">Create Spool</FluentButton>
 
-    <div style="overflow-x: auto;">
+    <div style="overflow-x: auto; width: 100%;">
         <FluentDataGrid @ref="spoolDataGrid" Items="@spools" TGridItem="Spool"
-                        DataGridDisplayMode.Table SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination"
-                        Style="min-width: max-content;" AutoFit="true">
+                        DisplayMode="DataGridDisplayMode.Table" Pagination="@pagination"
+                        Style="min-width: max-content;">
             <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
             <TemplateColumn Title="Name" Sortable="true">@context.Name</TemplateColumn>
             <TemplateColumn Title="Reference" Sortable="true">@context.Reference</TemplateColumn>

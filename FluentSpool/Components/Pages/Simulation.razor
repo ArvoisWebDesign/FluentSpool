@@ -13,16 +13,40 @@
 <FluentTabs ActiveTabId="@ActiveTabId" @bind-ActiveTab="@ActiveTab">
     <FluentTab Id="simulationFormTab" Header="Simulation Form" IconStart="@(new Icons.Regular.Size16.TextField())">
         <EditForm Model="@simulationForm" OnValidSubmit="@HandleValidSubmit">
-            <FluentNumberInput TValue="double" Name="CableDiameter" @bind-Value="simulationForm.CableDiameter" Label="Cable Diameter (mm)" Required="true" Width="100%" />
-            <FluentNumberInput TValue="double" Name="CableWeight" @bind-Value="simulationForm.CableWeight" Label="Cable Weight (g/m)" Required="true" Width="100%" />
-            <FluentNumberInput TValue="double" Name="WindingCoefficient" @bind-Value="simulationForm.WindingCoefficient" Label="Winding Coefficient" Required="true" Min="0.2" Max="1.0" Width="100%" />
+            <FluentGrid Spacing="4">
+                <FluentGridItem Xs="12" Md="6">
+                    <FluentSelect Label="Cable type"
+                                  Items="@CableTypeOptions"
+                                  @bind-Value="@simulationForm.CableType" />
+
+                    @if(simulationForm.CableType == CableType.Rounded)
+                    {
+                        <FluentNumberInput TValue="double" Name="CableDiameter" @bind-Value="simulationForm.CableDiameter" Label="Cable Diameter (mm)" Width="100%" />
+                    }
+                    @if (simulationForm.CableType == CableType.Flat)
+                    {
+                        <FluentNumberInput TValue="double" Name="CableThickness" @bind-Value="simulationForm.CableThickness" Label="Cable Thickness (mm)" Width="100%" />
+                        <FluentNumberInput TValue="double" Name="CableWidth" @bind-Value="simulationForm.CableWidth" Label="Cable Width (mm)" Width="100%" />
+                    }
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Md="6">
+                    <FluentNumberInput TValue="double" Name="WindingCoefficient" @bind-Value="simulationForm.WindingCoefficient" Label="Winding Coefficient"
+                                       Required="true" Min="0.2" Max="1.0" Width="100%" />
+
+                    <FluentNumberInput TValue="double" Name="CableWeight" @bind-Value="simulationForm.CableWeight" Label="Cable Weight (g/m)" Width="100%" />
+
+                    <FluentNumberInput TValue="double" Name="CableLength" @bind-Value="simulationForm.CableLength" Label="Cable Length (m)" Width="100%" />
+                    <FluentSwitch @bind-Value="@simulationForm.IsCableBreakable" Label="Is cable breakable ?" />
+                </FluentGridItem>
+            </FluentGrid>
         </EditForm>
     </FluentTab>
 
-    <FluentTab Id="simulationResultTab" Header="Files" Disabled="true" IconStart="@(new Icons.Regular.Size16.Folder())">
+    <FluentTab Id="simulationResultTab" Header="Simulation Results" IconStart="@(new Icons.Regular.Size16.TableCalculator())">
         <div style="overflow-x: auto;">
             <FluentDataGrid @ref="simulationResultDataGrid" Items="@simulationResults" TGridItem="SimulationResult"
-                            DataGridDisplayMode.Table SelectionMode="DataGridSelectionMode.Single" Pagination="@pagination"
+                            DisplayMode="DataGridDisplayMode.Table" Pagination="@pagination"
                             Style="min-width: max-content;" AutoFit="true">
                 <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
                 <TemplateColumn Title="Spool Name" Sortable="true">@context.Spool?.Name</TemplateColumn>
@@ -30,7 +54,7 @@
                 <TemplateColumn Title="Total Weight" Sortable="true">@context.TotalWeight</TemplateColumn>
                 <TemplateColumn Title="Wounded Length" Sortable="true">@context.WoundedLength</TemplateColumn>
                 <TemplateColumn Title="Winding Length Possible" Sortable="true">@context.WindingLengthPossible</TemplateColumn>
-                <TemplateColumn Title="Layers Count" Sortable="true">@context.LayersCount</TemplateColumn>
+                <TemplateColumn Title="Layers Count" Sortable="true">@context.WoundedLayersCount</TemplateColumn>
                 <TemplateColumn Title="Spool Nature" Sortable="true">@context.Spool?.Nature?.Name</TemplateColumn>
             </FluentDataGrid>
 
@@ -47,6 +71,8 @@
     PaginationState pagination = new PaginationState() { ItemsPerPage = 20 };
 
     private SimulationForm simulationForm = new SimulationForm();
+
+    private static readonly CableType[] CableTypeOptions = Enum.GetValues<CableType>();
 
     private List<Nature> natures = new List<Nature>();
 

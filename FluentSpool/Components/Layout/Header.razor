@@ -1,9 +1,12 @@
 ﻿@rendermode InteractiveServer
 
-@using FluentSpool.Data
+@implements IDisposable
 
+@inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject FluentSpool.Services.IUserLoadingService UserLoadingService
+
+@using FluentSpool.Data
 
 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" Padding="@Padding.All2">
     <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">FluentSpool</FluentText>
@@ -11,24 +14,30 @@
     <FluentSpacer />
 
     <FluentProfileMenu Status="@presenceStatus"
-                        Title="@user?.UserName"
-                        StatusTitle="@presenceStatus.ToString()"
-                        StatusSize="@badgeSize"
-                        ImageInitials="Me"
-                        ImageSize="@avatarSize"
-                        @* ImageUrl="@Icons.Regular.Size10.PresenceAvailable()" *@
-                        @bind-Open="@isProfileMenuOpen">
-        @* Profile popover content *@
-        <FluentProfilePopover HeaderLabel="@user?.UserName"
-                                HeaderLinkLabel="Sign out"
-                                OnHeaderLinkClick="@(e => Console.WriteLine("Sign out clicked"))"
-        @* ImageUrl="@Bill.ImageUrl"
-                            ImageInitials="@Bill.Initials"
-                            FullName="@Bill.FullName" *@
-                        EMail="@user?.Email"
-                        Width="330px"
-                        FooterLinkLabel="View account"
-                        OnFooterLinkClick="@(e => Console.WriteLine("Account link clicked"))" />
+                       Title="@user?.UserName"
+                       StatusTitle="@presenceStatus.ToString()"
+                       StatusSize="@badgeSize"
+                       ImageInitials="Me"
+                       ImageSize="@avatarSize"
+                       @bind-Open="@isProfileMenuOpen">
+        <ChildContent>
+            @* Profile popover content *@
+            <FluentStack VerticalAlignment="VerticalAlignment.Center"
+                        HorizontalAlignment="HorizontalAlignment.Center"
+                        Orientation="Orientation.Vertical"
+                        VerticalGap="16"
+                        Padding="@Padding.All4">
+                <FluentText>@user?.UserName</FluentText>
+
+                <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/Account/Manage"))" Style="width: 100%;">Profile</FluentButton>
+
+                <form action="Account/Logout" method="post" style="width: 100%;">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Outline" Style="width: 100%;">Logout</FluentButton>
+                </form>
+            </FluentStack>
+        </ChildContent>
     </FluentProfileMenu>
 </FluentStack>
 
@@ -44,6 +53,8 @@
     private Task<AuthenticationState>? authenticationState { get; set; }
 
     private ApplicationUser? user;
+    
+    private string? currentUrl;
 
     protected override async Task OnInitializedAsync()
     {
@@ -59,5 +70,22 @@
                 }
             }
         }
+    }
+
+    protected override void OnInitialized()
+    {
+        currentUrl = Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = Navigation.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 }
