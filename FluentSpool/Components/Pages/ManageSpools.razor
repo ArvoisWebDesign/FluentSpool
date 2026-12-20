@@ -17,8 +17,8 @@
 
     <div style="overflow-x: auto; width: 100%;">
         <FluentDataGrid @ref="spoolDataGrid" Items="@spools" TGridItem="Spool"
-                        DisplayMode="DataGridDisplayMode.Table" Pagination="@pagination"
-                        Style="min-width: max-content;">
+                        DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
+                        Style="min-width: max-content;" AutoFit="true">
             <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
             <TemplateColumn Title="Name" Sortable="true">@context.Name</TemplateColumn>
             <TemplateColumn Title="Reference" Sortable="true">@context.Reference</TemplateColumn>

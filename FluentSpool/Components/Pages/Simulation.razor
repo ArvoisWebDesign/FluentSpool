@@ -3,6 +3,7 @@
 
 @inject FluentSpool.Services.ISpoolService SpoolService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IDialogService DialogService
 
 @using FluentSpool.Data
 
@@ -32,12 +33,18 @@
 
                 <FluentGridItem Xs="12" Md="6">
                     <FluentNumberInput TValue="double" Name="WindingCoefficient" @bind-Value="simulationForm.WindingCoefficient" Label="Winding Coefficient"
-                                       Required="true" Min="0.2" Max="1.0" Width="100%" />
+                                       Required="true" Width="100%"
+                                       Min="@(simulationForm.CableType == CableType.Rounded ? 0.6 : 0.7)"
+                                       Max="1.0" />
 
                     <FluentNumberInput TValue="double" Name="CableWeight" @bind-Value="simulationForm.CableWeight" Label="Cable Weight (g/m)" Width="100%" />
 
                     <FluentNumberInput TValue="double" Name="CableLength" @bind-Value="simulationForm.CableLength" Label="Cable Length (m)" Width="100%" />
                     <FluentSwitch @bind-Value="@simulationForm.IsCableBreakable" Label="Is cable breakable ?" />
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Padding="@Padding.Top8">
+                    <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Start simulation</FluentButton>
                 </FluentGridItem>
             </FluentGrid>
         </EditForm>
@@ -46,16 +53,33 @@
     <FluentTab Id="simulationResultTab" Header="Simulation Results" IconStart="@(new Icons.Regular.Size16.TableCalculator())">
         <div style="overflow-x: auto;">
             <FluentDataGrid @ref="simulationResultDataGrid" Items="@simulationResults" TGridItem="SimulationResult"
-                            DisplayMode="DataGridDisplayMode.Table" Pagination="@pagination"
+                            DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
                             Style="min-width: max-content;" AutoFit="true">
-                <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
-                <TemplateColumn Title="Spool Name" Sortable="true">@context.Spool?.Name</TemplateColumn>
+                <TemplateColumn Title="Spool Name" Pin="DataGridColumnPin.Start" Width="auto" Sortable="true">@context.Spool?.Name</TemplateColumn>
                 <TemplateColumn Title="Spool Reference" Sortable="true">@context.Spool?.Reference</TemplateColumn>
-                <TemplateColumn Title="Total Weight" Sortable="true">@context.TotalWeight</TemplateColumn>
-                <TemplateColumn Title="Wounded Length" Sortable="true">@context.WoundedLength</TemplateColumn>
-                <TemplateColumn Title="Winding Length Possible" Sortable="true">@context.WindingLengthPossible</TemplateColumn>
-                <TemplateColumn Title="Layers Count" Sortable="true">@context.WoundedLayersCount</TemplateColumn>
                 <TemplateColumn Title="Spool Nature" Sortable="true">@context.Spool?.Nature?.Name</TemplateColumn>
+                <TemplateColumn Title="Total Weight (kg)" Sortable="true">@Math.Round(context.TotalWeight, 2)</TemplateColumn>
+                <TemplateColumn Title="Wounded Length (m)" Sortable="true">@Math.Round(context.WoundedLength, 2)</TemplateColumn>
+                <TemplateColumn Title="Winding Length Possible (m)" Sortable="true">@Math.Round(context.WindingLengthPossible, 2)</TemplateColumn>
+                <TemplateColumn Title="Layers Count" Sortable="true">@context.WoundedLayersCount</TemplateColumn>
+                <TemplateColumn Title="Spool Quantity" Sortable="true">@context.SpoolQuantity</TemplateColumn>
+                <TemplateColumn Title="Wounded length on last spool (m)" Sortable="true">
+                    @(context.SpoolQuantity > 1 ? Math.Round(context.WoundedLengthOnLastSpool, 2) : "-")
+                </TemplateColumn>
+                <TemplateColumn Title="Total weight on last spool (kg)" Sortable="true">
+                    @(context.SpoolQuantity > 1 ? Math.Round(context.TotalWeightOnLastSpool, 2) : "-")
+                </TemplateColumn>
+                <TemplateColumn Title="Layer count on last spool" Sortable="true">
+                    @(context.SpoolQuantity > 1 ? context.LastWoundedLayerOnLastSpoolId + 1 : "-")
+                </TemplateColumn>
+
+                <TemplateColumn Title="Actions" Pin="DataGridColumnPin.End" Width="175px">
+                    <FluentButton Appearance="ButtonAppearance.Primary"
+                        @onclick="@(() => OpenModalSimulationResultDetails(context))"
+                        Tooltip="Open the simulation details for this spool, layers by layers.">
+                        Details
+                    </FluentButton>
+                </TemplateColumn>
             </FluentDataGrid>
 
             <FluentPaginator State="@pagination" />
@@ -80,6 +104,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (simulationForm.CableType == CableType.Rounded)
+            simulationForm.WindingCoefficient = 0.7;
+        else
+            simulationForm.WindingCoefficient = 0.8;
+
         natures = await SpoolService.GetNaturesAsync().ConfigureAwait(false);
     }
 
@@ -91,5 +120,17 @@
         {
             await simulationResultDataGrid.RefreshDataAsync();
         }
+    }
+
+    private async Task OpenModalSimulationResultDetails(SimulationResult simulationResult)
+    {
+        var result = await DialogService.ShowDialogAsync<ModalSimulationResultDetails>(options =>
+        {
+            options.Modal = true;
+            options.Size = DialogSize.Full;
+
+            options.Parameters.Add(nameof(ModalSimulationResultDetails.simulationForm), simulationForm);
+            options.Parameters.Add(nameof(ModalSimulationResultDetails.simulationResult), simulationResult);
+        });
     }
 }

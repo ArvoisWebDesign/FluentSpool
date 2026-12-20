@@ -1,0 +1,87 @@
+﻿@inject FluentSpool.Services.ISpoolService SpoolService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+
+<FluentDialogBody>
+    <TitleTemplate>
+        <h3>Simulation result for spool : @simulationResult?.Spool.Name / @simulationResult?.Spool.Reference</h3>
+    </TitleTemplate>
+
+    <ChildContent>
+        <FluentAccordion @bind-ActiveId="@activeId" Size="AccordionItemSize.ExtraLarge" Block="true">
+            <FluentAccordionItem Id="CableDetails" Header="Cable details">
+                <table>
+                    <thead style="background-color: #1f1f1f;">
+                        <tr>
+                            <th>Cable type</th>
+                            <th>Cable diameter</th>
+                            <th>Cable thickness</th>
+                            <th>Cable width</th>
+                            <th>Cable weight</th>
+                            <th>Cable length</th>
+                            <th>Is cable breakable ?</th>
+                            <th>Winding coefficient</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@simulationForm?.CableType</td>
+                            <td>@simulationForm?.CableDiameter</td>
+                            <td>@simulationForm?.CableThickness</td>
+                            <td>@simulationForm?.CableWidth</td>
+                            <td>@simulationForm?.CableWeight</td>
+                            <td>@simulationForm?.CableLength</td>
+                            <td>@(simulationForm?.IsCableBreakable == true ? "Yes" : "No")</td>
+                            <td>@simulationForm?.WindingCoefficient</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </FluentAccordionItem>
+
+            <FluentAccordionItem Id="LayersDetails" Header="Layers details">
+                <div style="overflow-x: auto;">
+                    <FluentDataGrid @ref="simulationResultLayersDataGrid" Items="@simulationResult?.Layers.AsQueryable()" TGridItem="SimulationResultLayer"
+                                    DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
+                                    Style="min-width: max-content;">
+                        <TemplateColumn Title="Layer" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Number</TemplateColumn>
+                        <TemplateColumn Title="Wounded length" Sortable="true">@Math.Round(context.WoundedLengthPerLayer, 2)</TemplateColumn>
+                        <TemplateColumn Title="Wounded cumulated length" Sortable="true">@Math.Round(context.WoundedCumulatedLength, 2)</TemplateColumn>
+                        <TemplateColumn Title="Wounded layer" Sortable="true">
+                            @(context.IsWounded == true ? "Yes" : "No")
+                        </TemplateColumn>
+                    </FluentDataGrid>
+
+                    <FluentPaginator State="@pagination" />
+                </div>
+            </FluentAccordionItem>
+        </FluentAccordion>
+    </ChildContent>
+
+    <ActionTemplate>
+        <FluentButton OnClick="CloseAsync">Close</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>
+
+@code {
+    [CascadingParameter]
+    public required IDialogInstance Dialog { get; set; }
+
+    [Inject]
+    public required IDialogService DialogService { get; set; }
+
+    [Parameter]
+    public SimulationForm? simulationForm { get; set; }
+
+    [Parameter]
+    public SimulationResult? simulationResult { get; set; }
+
+    string? activeId;
+
+    FluentDataGrid<SimulationResultLayer>? simulationResultLayersDataGrid;
+    PaginationState pagination = new PaginationState() { ItemsPerPage = 15 };
+
+    private async Task CloseAsync()
+    {
+        await Dialog.CloseAsync();
+    }
+}
