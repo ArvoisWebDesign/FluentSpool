@@ -98,3 +98,19 @@
   .loading-progress-text:after {
     content: var(--blazor-load-percentage-text, "Loading");
   }
+
+.table-header-background-dark-grey {
+    background-color: #1f1f1f;
+}
+
+.datagrid-row-background-green {
+    background-color: var(--colorStatusSuccessBackground3);
+}
+
+.datagrid-row-background-dark-green {
+    background-color: var(--colorStatusSuccessBackground2);
+}
+
+.datagrid-row-background-red {
+    background-color: var(--colorPaletteRedBackground2);
+}

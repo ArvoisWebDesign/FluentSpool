@@ -18,7 +18,7 @@
     <div style="overflow-x: auto; width: 100%;">
         <FluentDataGrid @ref="spoolDataGrid" Items="@spools" TGridItem="Spool"
                         DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
-                        Style="min-width: max-content;" AutoFit="true">
+                        Style="min-width: max-content;">
             <TemplateColumn Title="Id" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Id</TemplateColumn>
             <TemplateColumn Title="Name" Sortable="true">@context.Name</TemplateColumn>
             <TemplateColumn Title="Reference" Sortable="true">@context.Reference</TemplateColumn>
@@ -36,9 +36,9 @@
                 <FluentButton Appearance="ButtonAppearance.Primary" @onclick="@(() => OpenModalDeleteSpool(context))">Delete</FluentButton>
             </TemplateColumn>
         </FluentDataGrid>
-
-        <FluentPaginator State="@pagination" />
     </div>
+    
+    <FluentPaginator State="@pagination" Style="width: 100%;" />
 </FluentStack>
 
 

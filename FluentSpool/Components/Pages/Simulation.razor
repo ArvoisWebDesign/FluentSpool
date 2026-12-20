@@ -15,7 +15,7 @@
     <FluentTab Id="simulationFormTab" Header="Simulation Form" IconStart="@(new Icons.Regular.Size16.TextField())">
         <EditForm Model="@simulationForm" OnValidSubmit="@HandleValidSubmit">
             <FluentGrid Spacing="4">
-                <FluentGridItem Xs="12" Md="6">
+                <FluentGridItem Xs="12" Md="4" Lg="3">
                     <FluentSelect Label="Cable type"
                                   Items="@CableTypeOptions"
                                   @bind-Value="@simulationForm.CableType" />
@@ -31,7 +31,7 @@
                     }
                 </FluentGridItem>
 
-                <FluentGridItem Xs="12" Md="6">
+                <FluentGridItem Xs="12" Md="4" Lg="3">
                     <FluentNumberInput TValue="double" Name="WindingCoefficient" @bind-Value="simulationForm.WindingCoefficient" Label="Winding Coefficient"
                                        Required="true" Width="100%"
                                        Min="@(simulationForm.CableType == CableType.Rounded ? 0.6 : 0.7)"
@@ -54,7 +54,7 @@
         <div style="overflow-x: auto;">
             <FluentDataGrid @ref="simulationResultDataGrid" Items="@simulationResults" TGridItem="SimulationResult"
                             DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
-                            Style="min-width: max-content;" AutoFit="true">
+                            Style="min-width: max-content;">
                 <TemplateColumn Title="Spool Name" Pin="DataGridColumnPin.Start" Width="auto" Sortable="true">@context.Spool?.Name</TemplateColumn>
                 <TemplateColumn Title="Spool Reference" Sortable="true">@context.Spool?.Reference</TemplateColumn>
                 <TemplateColumn Title="Spool Nature" Sortable="true">@context.Spool?.Nature?.Name</TemplateColumn>
@@ -72,6 +72,12 @@
                 <TemplateColumn Title="Layer count on last spool" Sortable="true">
                     @(context.SpoolQuantity > 1 ? context.LastWoundedLayerOnLastSpoolId + 1 : "-")
                 </TemplateColumn>
+                <TemplateColumn Title="Comment" Sortable="true">
+                    @foreach (SimulationResultComment comment in context.Comments)
+                    {
+                        <FluentText>@comment.Message</FluentText>
+                    }
+                </TemplateColumn>
 
                 <TemplateColumn Title="Actions" Pin="DataGridColumnPin.End" Width="175px">
                     <FluentButton Appearance="ButtonAppearance.Primary"
@@ -81,9 +87,9 @@
                     </FluentButton>
                 </TemplateColumn>
             </FluentDataGrid>
-
-            <FluentPaginator State="@pagination" />
         </div>
+        
+        <FluentPaginator State="@pagination" />
     </FluentTab>
 </FluentTabs>
 
@@ -115,6 +121,7 @@
     private async Task HandleValidSubmit()
     {
         simulationResults = (await SpoolService.SimulateSpoolsAsync(simulationForm, AuthenticationStateProvider).ConfigureAwait(false)).AsQueryable();
+        ActiveTabId = "simulationResultTab";
 
         if (simulationResultDataGrid != null)
         {

@@ -11,7 +11,7 @@
         <FluentAccordion @bind-ActiveId="@activeId" Size="AccordionItemSize.ExtraLarge" Block="true">
             <FluentAccordionItem Id="CableDetails" Header="Cable details">
                 <table>
-                    <thead style="background-color: #1f1f1f;">
+                    <thead class="table-header-background-dark-grey">
                         <tr>
                             <th>Cable type</th>
                             <th>Cable diameter</th>
@@ -38,22 +38,109 @@
                 </table>
             </FluentAccordionItem>
 
-            <FluentAccordionItem Id="LayersDetails" Header="Layers details">
-                <div style="overflow-x: auto;">
-                    <FluentDataGrid @ref="simulationResultLayersDataGrid" Items="@simulationResult?.Layers.AsQueryable()" TGridItem="SimulationResultLayer"
-                                    DisplayMode="DataGridDisplayMode.Grid" Pagination="@pagination"
-                                    Style="min-width: max-content;">
-                        <TemplateColumn Title="Layer" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Number</TemplateColumn>
-                        <TemplateColumn Title="Wounded length" Sortable="true">@Math.Round(context.WoundedLengthPerLayer, 2)</TemplateColumn>
-                        <TemplateColumn Title="Wounded cumulated length" Sortable="true">@Math.Round(context.WoundedCumulatedLength, 2)</TemplateColumn>
-                        <TemplateColumn Title="Wounded layer" Sortable="true">
-                            @(context.IsWounded == true ? "Yes" : "No")
-                        </TemplateColumn>
-                    </FluentDataGrid>
-
-                    <FluentPaginator State="@pagination" />
-                </div>
+            <FluentAccordionItem Id="Simulation Details" Header="Simulation details">
+                <table>
+                    <thead class="table-header-background-dark-grey">
+                        <tr>
+                            <th>Wounded length</th>
+                            <th>Total weight</th>
+                            <th>Wounded layers count</th>
+                            <th>Spool quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@simulationResult?.WoundedLength</td>
+                            <td>@simulationResult?.TotalWeight</td>
+                            <td>@simulationResult?.WoundedLayersCount</td>
+                            <td>@simulationResult?.SpoolQuantity</td>
+                        </tr>
+                    </tbody>
+                </table>
             </FluentAccordionItem>
+
+            @if(simulationResult?.SpoolQuantity > 1)
+            {
+                <FluentAccordionItem Id="LayersDetailsOnSeveralSpools" Header="@("Layers details on spools (1 - " + (simulationResult?.SpoolQuantity - 1) + ")")">
+                    <div style="overflow-x: auto;">
+                        <FluentDataGrid @ref="layersOnSeveralSpoolsDataGrid" Items="@simulationResult?.Layers.AsQueryable()" TGridItem="SimulationResultLayer"
+                                        DisplayMode="DataGridDisplayMode.Grid" Pagination="@layersOnSeveralSpoolsPagination"
+                                        Style="min-width: max-content;"
+                                        RowClass="@LayersOnSeveralSpoolsRowClass">
+                            <TemplateColumn Title="Layer" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Number</TemplateColumn>
+                            <TemplateColumn Title="Wounded length (m)" Sortable="true">@Math.Round(context.WoundedLengthPerLayer, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated length (m)" Sortable="true">@Math.Round(context.WoundedCumulatedLength, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded weight (kg)" Sortable="true">@Math.Round(context.WoundedWeightPerLayer, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated weight (kg)" Sortable="true">@Math.Round(context.WoundedCumulatedWeight, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded layer" Sortable="true">
+                                @(context.IsWounded == true ? "Yes" : "No")
+                            </TemplateColumn>
+                            <TemplateColumn Title="Comment" Sortable="true">
+                                @foreach (SimulationResultComment comment in context.Comments)
+                                {
+                                    <FluentText>@comment.Message</FluentText>
+                                }
+                            </TemplateColumn>
+                        </FluentDataGrid>
+                    </div>
+                
+                    <FluentPaginator State="@layersOnSeveralSpoolsPagination" />
+                </FluentAccordionItem>
+
+                <FluentAccordionItem Id="LayersDetailsOnLastSpool" Header="@("Layers details on last spool (" + simulationResult?.SpoolQuantity + ")")">
+                    <div style="overflow-x: auto;">
+                        <FluentDataGrid @ref="layersOnLastSpoolDataGrid" Items="@simulationResult?.Layers.AsQueryable()" TGridItem="SimulationResultLayer"
+                                        DisplayMode="DataGridDisplayMode.Grid" Pagination="@layersOnLastSpoolPagination"
+                                        Style="min-width: max-content;"
+                                        RowClass="@LayersOnLastSpoolRowClass">
+                            <TemplateColumn Title="Layer" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Number</TemplateColumn>
+                            <TemplateColumn Title="Wounded length on last spool (m)" Sortable="true">@Math.Round(context.WoundedLengthPerLayerOnLastSpool, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated length on last spool (m)" Sortable="true">@Math.Round(context.WoundedCumulatedLengthOnLastSpool, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded weight on last spool (kg)" Sortable="true">@Math.Round(context.WoundedWeightPerLayerOnLastSpool, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated weight on last spool (kg)" Sortable="true">@Math.Round(context.WoundedCumulatedWeightOnLastSpool, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded layer" Sortable="true">
+                                @(context.IsWoundedOnLastSpool == true ? "Yes" : "No")
+                            </TemplateColumn>
+                            <TemplateColumn Title="Comment" Sortable="true">
+                                @foreach (SimulationResultComment comment in context.Comments)
+                                {
+                                    <FluentText>@comment.Message</FluentText>
+                                }
+                            </TemplateColumn>
+                        </FluentDataGrid>
+                    </div>
+                
+                    <FluentPaginator State="@layersOnLastSpoolPagination" />
+                </FluentAccordionItem>
+            }
+            else
+            {
+                <FluentAccordionItem Id="LayersDetailsOnOneSpool" Header="Layers details">
+                    <div style="overflow-x: auto;">
+                        <FluentDataGrid @ref="layersOnOneSpoolDataGrid" Items="@simulationResult?.Layers.AsQueryable()" TGridItem="SimulationResultLayer"
+                                        DisplayMode="DataGridDisplayMode.Grid" Pagination="@layersOnOneSpoolPagination"
+                                        Style="min-width: max-content;"
+                                        RowClass="@LayersOnOneSpoolRowClass">
+                            <TemplateColumn Title="Layer" Pin="DataGridColumnPin.Start" Width="100px" Sortable="true">@context.Number</TemplateColumn>
+                            <TemplateColumn Title="Wounded length (m)" Sortable="true">@Math.Round(context.WoundedLengthPerLayer, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated length (m)" Sortable="true">@Math.Round(context.WoundedCumulatedLength, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded weight (kg)" Sortable="true">@Math.Round(context.WoundedWeightPerLayer, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded cumulated weight (kg)" Sortable="true">@Math.Round(context.WoundedCumulatedWeight, 2)</TemplateColumn>
+                            <TemplateColumn Title="Wounded layer" Sortable="true">
+                                @(context.IsWounded == true ? "Yes" : "No")
+                            </TemplateColumn>
+                            <TemplateColumn Title="Comment" Sortable="true">
+                                @foreach (SimulationResultComment comment in context.Comments)
+                                {
+                                    <FluentText>@comment.Message</FluentText>
+                                }
+                            </TemplateColumn>
+                        </FluentDataGrid>
+                    </div>
+                
+                    <FluentPaginator State="@layersOnOneSpoolPagination" />
+                </FluentAccordionItem>
+            }
         </FluentAccordion>
     </ChildContent>
 
@@ -75,13 +162,56 @@
     [Parameter]
     public SimulationResult? simulationResult { get; set; }
 
-    string? activeId;
+    private string? activeId;
+    private Func<SimulationResultLayer, string?> LayersOnSeveralSpoolsRowClass => GetLayersOnSeveralSpoolsBackgroundColorClass;
+    private Func<SimulationResultLayer, string?> LayersOnLastSpoolRowClass => GetLayersOnLastSpoolBackgroundColorClass;
+    private Func<SimulationResultLayer, string?> LayersOnOneSpoolRowClass => GetLayersOnOneSpoolBackgroundColorClass;
 
-    FluentDataGrid<SimulationResultLayer>? simulationResultLayersDataGrid;
-    PaginationState pagination = new PaginationState() { ItemsPerPage = 15 };
+    FluentDataGrid<SimulationResultLayer>? layersOnSeveralSpoolsDataGrid;
+    FluentDataGrid<SimulationResultLayer>? layersOnLastSpoolDataGrid;
+    FluentDataGrid<SimulationResultLayer>? layersOnOneSpoolDataGrid;
+    PaginationState layersOnSeveralSpoolsPagination = new PaginationState() { ItemsPerPage = 15 };
+    PaginationState layersOnLastSpoolPagination = new PaginationState() { ItemsPerPage = 15 };
+    PaginationState layersOnOneSpoolPagination = new PaginationState() { ItemsPerPage = 15 };
 
     private async Task CloseAsync()
     {
         await Dialog.CloseAsync();
+    }
+
+    private string GetLayersOnSeveralSpoolsBackgroundColorClass(SimulationResultLayer simulationResultLayer)
+    {
+        if (simulationResultLayer.IsWounded == true)
+        {
+            return "datagrid-row-background-green";
+        }
+        else
+        {
+            return "datagrid-row-background-red";
+        }
+    }
+
+    private string GetLayersOnLastSpoolBackgroundColorClass(SimulationResultLayer simulationResultLayer)
+    {
+        if (simulationResultLayer.IsWoundedOnLastSpool == true)
+        {
+            return "datagrid-row-background-green";
+        }
+        else
+        {
+            return "datagrid-row-background-red";
+        }
+    }
+
+    private string GetLayersOnOneSpoolBackgroundColorClass(SimulationResultLayer simulationResultLayer)
+    {
+        if (simulationResultLayer.IsWounded == true)
+        {
+            return "datagrid-row-background-green";
+        }
+        else
+        {
+            return "datagrid-row-background-red";
+        }
     }
 }

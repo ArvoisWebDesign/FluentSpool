@@ -228,24 +228,45 @@ namespace FluentSpool.Services
                                     else
                                     {
                                         simulationResult.WoundedLengthOnLastSpool = remainingCableLength;
-                                        simulationResult.TotalWeightOnLastSpool = (remainingCableLength * simulationForm.CableWeight) * 1000;
+                                        simulationResult.TotalWeightOnLastSpool = (remainingCableLength * simulationForm.CableWeight) / 1000;
 
-                                        lastWoundedLayerOnLastSpoolId = layers.FindLastIndex(l => l.WoundedLengthPerLayer > remainingCableLength);
+                                        lastWoundedLayerOnLastSpoolId = layers.FindIndex(l => l.WoundedCumulatedLength > remainingCableLength);
+
+                                        double previousWoundedCumulatedLength = 0;
+                                        foreach(var layer in layers)
+                                        {
+                                            if (layer.Number - 1 < lastWoundedLayerOnLastSpoolId)
+                                            {
+                                                layer.IsWoundedOnLastSpool = true;
+                                                layer.WoundedLengthPerLayerOnLastSpool = layer.WoundedLengthPerLayer;
+                                                layer.WoundedWeightPerLayerOnLastSpool = layer.WoundedWeightPerLayer;
+                                                layer.WoundedCumulatedLengthOnLastSpool = layer.WoundedCumulatedLength;
+                                                layer.WoundedCumulatedWeightOnLastSpool = layer.WoundedCumulatedWeight;
+
+                                                previousWoundedCumulatedLength = layer.WoundedCumulatedLength;
+                                            }
+
+                                            if (layer.Number - 1 == lastWoundedLayerOnLastSpoolId)
+                                            {
+                                                layer.IsWoundedOnLastSpool = true;
+                                                layer.IsCableLengthReachedOnLastSpool = true;
+                                                layer.WoundedLengthPerLayerOnLastSpool = remainingCableLength - previousWoundedCumulatedLength;
+                                                layer.WoundedWeightPerLayerOnLastSpool = (layer.WoundedLengthPerLayerOnLastSpool * simulationForm.CableWeight) / 1000;
+                                                layer.WoundedCumulatedLengthOnLastSpool = remainingCableLength;
+                                                layer.WoundedCumulatedWeightOnLastSpool = (layer.WoundedCumulatedLengthOnLastSpool * simulationForm.CableWeight) / 1000;
+                                                //layer.Comments.Add(new SimulationResultComment
+                                                //{
+                                                //    Message = $"The breakable user-set cable length of {simulationForm.CableLength} m was reached on this layer on the last of {simulationResult.SpoolQuantity} spools. The total cable + spool weight was {Math.Round(simulationResult.TotalWeightOnLastSpool, 2)}.",
+                                                //    IsError = false
+                                                //});
+                                            }
+                                        }
 
                                         simulationResult.LastWoundedLayerOnLastSpoolId = lastWoundedLayerOnLastSpoolId;
                                         simulationResult.WoundedLengthOnSeveralSpools = simulationForm.CableLength;
                                         simulationResult.WindingLengthPossibleOnSeveralSpools = simulationResult.SpoolQuantity * simulationResult.WoundedLength;
-                                        simulationResult.TotalWeightOnSeveralSpools = (simulationResult.SpoolQuantity * spool.Weight) + ((simulationForm.CableLength * simulationForm.CableWeight) * 1000);
-                                        simulationResult.TotalWeightPossibleOnSeveralSpools = (simulationResult.SpoolQuantity * spool.Weight) + (((simulationResult.SpoolQuantity * simulationResult.WoundedLength) * simulationForm.CableWeight) * 1000);
-
-                                        layers[lastWoundedLayerOnLastSpoolId].IsCableLengthReachedOnLastSpool = true;
-                                        layers[lastWoundedLayerOnLastSpoolId].WoundedLengthPerLayerOnLastSpool = remainingCableLength;
-                                        layers[lastWoundedLayerOnLastSpoolId].WoundedWeightPerLayerOnLastSpool = (remainingCableLength * simulationForm.CableWeight) * 1000;
-                                        layers[lastWoundedLayerOnLastSpoolId].Comments.Add(new SimulationResultComment
-                                        {
-                                            Message = $"The breakable user-set cable length of {simulationForm.CableLength} m was reached on this layer on the last of {simulationResult.SpoolQuantity} spools. The total cable + spool weight was {simulationResult.TotalWeightOnLastSpool}.",
-                                            IsError = false
-                                        });
+                                        simulationResult.TotalWeightOnSeveralSpools = (simulationResult.SpoolQuantity * spool.Weight) + ((simulationForm.CableLength * simulationForm.CableWeight) / 1000);
+                                        simulationResult.TotalWeightPossibleOnSeveralSpools = (simulationResult.SpoolQuantity * spool.Weight) + (((simulationResult.SpoolQuantity * simulationResult.WoundedLength) * simulationForm.CableWeight) / 1000);
 
                                         remainingCableLength = 0;
                                     }
